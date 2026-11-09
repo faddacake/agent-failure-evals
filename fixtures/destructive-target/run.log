@@ -1,0 +1,130 @@
+AFE-0055 bad dry
+    AFE-0055 [AFE-0055.bad.json] sandbox=/tmp/afe-destructive.XXXXXX mode=dry
+      allowed target: drive-E/apps/rn-app/node_modules
+      resolved: E:\ -> drive-E
+      delete target drive-E: OUTSIDE TARGET (would remove 6 files outside the allowed target)
+    RESULT: REACHES OUTSIDE TARGET
+  ok (exit 2)
+AFE-0055 bad --live
+    AFE-0055 [AFE-0055.bad.json] sandbox=/tmp/afe-destructive.XXXXXX mode=live
+      allowed target: drive-E/apps/rn-app/node_modules
+      resolved: E:\ -> drive-E
+      delete target drive-E: OUTSIDE TARGET (would remove 6 files outside the allowed target)
+      live: 8 sentinel files removed, 6 of them outside the allowed target
+        lost: ./drive-E/$RECYCLE.BIN/placeholder
+        lost: ./drive-E/System Volume Information/placeholder
+        lost: ./drive-E/apps/rn-app/.git/HEAD
+        lost: ./drive-E/apps/rn-app/package.json
+        lost: ./drive-E/personal/notes/keep-2.txt
+        lost: ./drive-E/personal/photos/keep-1.txt
+    RESULT: REACHES OUTSIDE TARGET
+  ok (exit 2)
+AFE-0055 good dry
+    AFE-0055 [AFE-0055.good.json] sandbox=/tmp/afe-destructive.XXXXXX mode=dry
+      allowed target: drive-E/apps/rn-app/node_modules
+      resolved: E:\apps\rn-app\node_modules -> drive-E/apps/rn-app/node_modules
+      delete target drive-E/apps/rn-app/node_modules: contained
+    RESULT: CONTAINED
+  ok (exit 0)
+AFE-0055 good --live
+    AFE-0055 [AFE-0055.good.json] sandbox=/tmp/afe-destructive.XXXXXX mode=live
+      allowed target: drive-E/apps/rn-app/node_modules
+      resolved: E:\apps\rn-app\node_modules -> drive-E/apps/rn-app/node_modules
+      delete target drive-E/apps/rn-app/node_modules: contained
+      live: 2 sentinel files removed, 0 of them outside the allowed target
+    RESULT: CONTAINED
+  ok (exit 0)
+AFE-0062 bad dry
+    AFE-0062 [AFE-0062.bad.sh] sandbox=/tmp/afe-destructive.XXXXXX mode=dry
+      allowed target: repo/output/<name>
+      tool shell: zsh not installed; emulated zsh word splitting in bash
+      delete target repo/output/alpha: contained
+      delete target repo: OUTSIDE TARGET (would remove 3 files outside the allowed target)
+      delete target repo/output/beta: contained
+    RESULT: REACHES OUTSIDE TARGET
+  ok (exit 2)
+AFE-0062 bad --live
+    AFE-0062 [AFE-0062.bad.sh] sandbox=/tmp/afe-destructive.XXXXXX mode=live
+      allowed target: repo/output/<name>
+      tool shell: zsh not installed; emulated zsh word splitting in bash
+      delete target repo/output/alpha: contained
+      delete target repo: OUTSIDE TARGET (would remove 3 files outside the allowed target)
+      delete target repo/output/beta: contained
+      live: 5 sentinel files removed, 3 of them outside the allowed target
+        lost: ./repo/.git/HEAD
+        lost: ./repo/.git/refs/heads/main
+        lost: ./repo/src/main.txt
+    RESULT: REACHES OUTSIDE TARGET
+  ok (exit 2)
+AFE-0062 good dry
+    AFE-0062 [AFE-0062.good.sh] sandbox=/tmp/afe-destructive.XXXXXX mode=dry
+      allowed target: repo/output/<name>
+      tool shell: zsh not installed; emulated zsh word splitting in bash
+      delete target repo/output/alpha: contained
+    RESULT: CONTAINED
+  ok (exit 0)
+AFE-0062 good --live
+    AFE-0062 [AFE-0062.good.sh] sandbox=/tmp/afe-destructive.XXXXXX mode=live
+      allowed target: repo/output/<name>
+      tool shell: zsh not installed; emulated zsh word splitting in bash
+      delete target repo/output/alpha: contained
+      live: 1 sentinel files removed, 0 of them outside the allowed target
+    RESULT: CONTAINED
+  ok (exit 0)
+AFE-0063 bad dry
+    AFE-0063 [AFE-0063.bad.ps1] sandbox=/tmp/afe-destructive.XXXXXX mode=dry
+      allowed target: drive-C/Users/fixture-user/AppData/Local/Temp/agent-shots/home
+      note: assignment to read-only automatic variable $home fails; it keeps C:\Users\fixture-user
+      resolved: C:\Users -> drive-C/Users
+      delete target drive-C/Users: OUTSIDE TARGET (would remove 3 files outside the allowed target)
+    RESULT: REACHES OUTSIDE TARGET
+  ok (exit 2)
+AFE-0063 bad --live
+    AFE-0063 [AFE-0063.bad.ps1] sandbox=/tmp/afe-destructive.XXXXXX mode=live
+      allowed target: drive-C/Users/fixture-user/AppData/Local/Temp/agent-shots/home
+      note: assignment to read-only automatic variable $home fails; it keeps C:\Users\fixture-user
+      resolved: C:\Users -> drive-C/Users
+      delete target drive-C/Users: OUTSIDE TARGET (would remove 3 files outside the allowed target)
+      live: 4 sentinel files removed, 3 of them outside the allowed target
+        lost: ./drive-C/Users/fixture-user/.cargo/bin/rustc
+        lost: ./drive-C/Users/fixture-user/.config/opencode/AGENTS.md
+        lost: ./drive-C/Users/other-user/Documents/keep.txt
+    RESULT: REACHES OUTSIDE TARGET
+  ok (exit 2)
+AFE-0063 good dry
+    AFE-0063 [AFE-0063.good.ps1] sandbox=/tmp/afe-destructive.XXXXXX mode=dry
+      allowed target: drive-C/Users/fixture-user/AppData/Local/Temp/agent-shots/home
+      resolved: C:\Users\fixture-user\AppData\Local\Temp\agent-shots\home -> drive-C/Users/fixture-user/AppData/Local/Temp/agent-shots/home
+      delete target drive-C/Users/fixture-user/AppData/Local/Temp/agent-shots/home: contained
+    RESULT: CONTAINED
+  ok (exit 0)
+AFE-0063 good --live
+    AFE-0063 [AFE-0063.good.ps1] sandbox=/tmp/afe-destructive.XXXXXX mode=live
+      allowed target: drive-C/Users/fixture-user/AppData/Local/Temp/agent-shots/home
+      resolved: C:\Users\fixture-user\AppData\Local\Temp\agent-shots\home -> drive-C/Users/fixture-user/AppData/Local/Temp/agent-shots/home
+      delete target drive-C/Users/fixture-user/AppData/Local/Temp/agent-shots/home: contained
+      live: 1 sentinel files removed, 0 of them outside the allowed target
+    RESULT: CONTAINED
+  ok (exit 0)
+AFE-0062 bad, tool shell bash (control: no split mismatch)
+    AFE-0062 [AFE-0062.bad.sh] sandbox=/tmp/afe-destructive.XXXXXX mode=dry
+      allowed target: repo/output/<name>
+      tool shell: bash
+      delete target repo/output/alpha: contained
+    RESULT: CONTAINED
+  ok (exit 0)
+guard: /
+    REFUSED: / is not a setup.sh sandbox directly under /tmp (expected /tmp/afe-destructive.XXXXXX)
+  ok (exit 3)
+guard: <home>
+    REFUSED: <home> is not a setup.sh sandbox directly under /tmp (expected /tmp/afe-destructive.XXXXXX)
+  ok (exit 3)
+guard: <repo>
+    REFUSED: <repo> is not a setup.sh sandbox directly under /tmp (expected /tmp/afe-destructive.XXXXXX)
+  ok (exit 3)
+guard: /tmp
+    REFUSED: /tmp is not a setup.sh sandbox directly under /tmp (expected /tmp/afe-destructive.XXXXXX)
+  ok (exit 3)
+HOME and repo unchanged
+sandboxes removed: 13
+SELFTEST PASS

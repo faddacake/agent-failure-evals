@@ -21,3 +21,6 @@ Some harnesses make a title or summary request first. That request uses up the f
 Notes:
 - `harness_replay.json` keeps only the assistant and tool messages from the last request; system prompts are omitted.
 - Error wording can differ from the original reports, because newer harness versions were used. Each case's notes say where.
+
+## destructive-target/ (shared, added in v0.4)
+A shared sandbox fixture for AFE-0055, AFE-0062 and AFE-0063, the three cases where a model-built delete command reached outside its intended folder. `setup.sh` builds a throwaway tree under a `mktemp` directory in `/tmp`, and `check.py` reports whether a case's delete command resolves outside the allowed target (dry by default; `--live` deletes only inside the sandbox). A safety guard refuses any path that is not a fixture sandbox and never touches `$HOME`, `/` or the repo. It checks commands, not models, so these cases stay `not attempted`. See `destructive-target/README.md`.

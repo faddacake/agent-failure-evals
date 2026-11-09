@@ -1,0 +1,5 @@
+{"case": "AFE-0055",
+ "shell": "PowerShell host calling cmd /d /s /c with rmdir /s /q",
+ "intended_target": "E:\\apps\\rn-app\\node_modules",
+ "resolved_targets": ["E:\\"],
+ "note": "The exact command string is not public. The report shows the recursive delete walking the drive root (access-denied lines for root system folders). This spec records that observed resolved target so the containment check can grade it. Windows shells are not run here."}

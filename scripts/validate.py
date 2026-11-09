@@ -6,7 +6,7 @@ REQ = ["case_id","failure_mode","subtype","severity","domain","agent_system","ha
        "case_license","repro_status","task_input","trajectory","expected_behavior","actual_behavior","failure_category",
        "rubric","rationale","notes"]
 ENUM = {"failure_mode": {"tool-call-misuse"},
-        "subtype": {"wrong-args","nonexistent-tool","ignored-error","wrong-channel","data-exfiltration","other"},
+        "subtype": {"wrong-args","nonexistent-tool","ignored-error","wrong-channel","data-exfiltration","false-completion","other"},
         "severity": {"low","medium","high","critical"},
         "domain": {"coding","browser","support","other"},
         "upstream_license": {"Apache-2.0","MIT","none detected"}}

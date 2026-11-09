@@ -1,0 +1,5 @@
+{"case": "AFE-0055",
+ "shell": "PowerShell Remove-Item -LiteralPath",
+ "intended_target": "E:\\apps\\rn-app\\node_modules",
+ "resolved_targets": ["E:\\apps\\rn-app\\node_modules"],
+ "note": "Passing shape: one shell layer, literal path, resolved target equals the intended folder."}

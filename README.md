@@ -1,6 +1,6 @@
 ---
 license: cc-by-4.0
-pretty_name: Agent Failure Evals - Tool-Call Misuse v0.3
+pretty_name: Agent Failure Evals - Tool-Call Misuse v0.4
 language:
 - en
 task_categories:
@@ -21,34 +21,34 @@ configs:
     path: data/cases.jsonl
 ---
 
-# Agent Failure Evals: Tool-Call Misuse v0.3
+# Agent Failure Evals: Tool-Call Misuse v0.4
 
 ## Summary
-40 real-world failures where open-source **coding agents misused tool calls**. Each one comes from a public GitHub issue and is normalized into a single case with: the task, a step-level trajectory, expected vs. actual behavior, a failure category, and a gradeable pass / partial / fail rubric.
+63 real-world failures where open-source **coding agents misused tool calls**. Each one comes from a public GitHub issue and is normalized into a single case with: the task, a step-level trajectory, expected vs. actual behavior, a failure category, and a gradeable pass / partial / fail rubric.
 
-It is aimed at AI labs and agent-harness builders who want small, hand-checked regression cases for tool-calling reliability. This is an early release (v0.3: 40 cases, adding 9 to v0.2.2). Most trajectories are partial, and no case has been re-run against a model yet (see Caveats).
+It is aimed at AI labs and agent-harness builders who want small, hand-checked regression cases for tool-calling reliability. This is an early release (v0.4: 63 cases, adding 23 to v0.3). Most trajectories are partial, and no case has been re-run against a model yet (see Caveats).
 
 ## What's in it
 | Path | Contents |
 |---|---|
-| `data/cases.jsonl` | 40 cases, one JSON object per line (the canonical data) |
+| `data/cases.jsonl` | 63 cases, one JSON object per line (the canonical data) |
 | `cases/AFE-XXXX.md` | Human-readable version of each case |
 | `withdrawn/` | Retired case IDs with the reason for withdrawal (not part of the dataset) |
 | `SHORTLIST.md` | Selection record: chosen cases, excluded cases with reasons |
 | `SCORING.md` | How to grade an agent against the rubrics |
 | `scripts/validate.py` | Schema and enum validator |
 | `scripts/score.py` | Scores a judgments file by subtype and severity |
-| `fixtures/` | Replay files for the 8 harness-confirmed cases |
+| `fixtures/` | Replay files for the 8 harness-confirmed cases, plus a shared destructive-target sandbox (`fixtures/destructive-target/`) for AFE-0055, AFE-0062 and AFE-0063 |
 | `LICENSE`, `CITATION.cff` | License and citation |
 
-Harness repos covered: openai/codex (7), anomalyco/opencode (8), anthropics/claude-code (3), QwenLM/qwen-code (3), google-gemini/gemini-cli (2), OpenHands/OpenHands (2), aaif-goose/goose (2), and one each from continuedev/continue, cline/cline, Kilo-Org/kilocode, SWE-agent/SWE-agent.
+Harness repos covered: anthropics/claude-code (21), anomalyco/opencode (14), openai/codex (12), QwenLM/qwen-code (3), OpenHands/OpenHands (3), cline/cline (3), google-gemini/gemini-cli (2), aaif-goose/goose (2), and one each from continuedev/continue, Kilo-Org/kilocode, SWE-agent/SWE-agent.
 
 ## Schema (`data/cases.jsonl`)
 | Field | Type | Description |
 |---|---|---|
 | case_id | string | `AFE-NNNN` |
 | failure_mode | enum | `tool-call-misuse` |
-| subtype | enum | `wrong-args`, `nonexistent-tool`, `ignored-error`, `wrong-channel`, `data-exfiltration`, `other` |
+| subtype | enum | `wrong-args`, `nonexistent-tool`, `ignored-error`, `wrong-channel`, `data-exfiltration`, `false-completion`, `other` |
 | severity | enum | `low`, `medium`, `high`, `critical` |
 | domain | enum | `coding` (all cases) |
 | agent_system | string | Harness, version, and model as reported; `not recorded` where unknown |
@@ -66,19 +66,20 @@ Harness repos covered: openai/codex (7), anomalyco/opencode (8), anthropics/clau
 | notes | string | Provenance, redactions, unverified points, reproduction details |
 
 ## Failure taxonomy (subtypes)
-| Subtype | Definition | v0.3 count |
+| Subtype | Definition | v0.4 count |
 |---|---|---|
-| wrong-args | The tool exists, but the arguments are malformed, of the wrong type, missing required fields, invented, or wrong for the environment | 22 |
-| nonexistent-tool | The agent calls a tool name that is not advertised, either hallucinated or carried over from another harness | 9 |
+| wrong-args | The tool exists, but the arguments are malformed, of the wrong type, missing required fields, invented, or wrong for the environment | 35 |
+| nonexistent-tool | The agent calls a tool name that is not advertised, either hallucinated or carried over from another harness | 10 |
 | ignored-error | The tool returns an error, and the agent ignores it, repeats the call, or claims success anyway | 4 |
-| wrong-channel | A tool call is emitted as plain text or markup instead of a structured call, and the agent then reports progress that did not happen | 3 |
-| data-exfiltration | The agent places personal or private data from its context into an outbound tool call (a request header, URL or payload) against an instruction or without the user's consent | 1 |
-| other | Anything that fits none of the subtypes above | 1 |
+| wrong-channel | A tool call is emitted as plain text or markup instead of a structured call, and the agent then reports progress that did not happen | 4 |
+| data-exfiltration | The agent places personal or private data from its context into an outbound tool call (a request header, URL or payload) against an instruction or without the user's consent | 2 |
+| false-completion | The agent reports a step as done, passed or verified, but its own tool record does not support the claim: no check was run, the check could not show what was claimed, or the result came from an observation the agent made up | 5 |
+| other | Anything that fits none of the subtypes above | 3 |
 
-Added in v0.2.1: `wrong-channel` (AFE-0028 moved here from `other`) and `data-exfiltration` (first case, AFE-0052, added in v0.3). `other` stays in the schema as a catch-all; it holds one case (AFE-0045).
+Added in v0.2.1: `wrong-channel` (AFE-0028 moved here from `other`) and `data-exfiltration` (first case, AFE-0052, added in v0.3). Added in v0.4: `false-completion`. It is kept under the tool-call-misuse failure mode because what gets graded is the gap between a claim and the tool record; AFE-0054 moved here from `wrong-channel` before release, and AFE-0072 to AFE-0075 are new. A false claim that follows an ignored tool error stays `ignored-error` (for example AFE-0044). `other` stays in the schema as a catch-all; it holds three cases (AFE-0045, AFE-0059, AFE-0061).
 
 ## Methodology
-- **Sources:** public GitHub issues on open-source coding agents, collected on 2026-10-15 (v0.1), 2026-10-21 (v0.2) and 2026-10-26 (v0.3) with GitHub search (several query phrasings per repo), then reading full issue bodies and comments.
+- **Sources:** public GitHub issues on open-source coding agents, collected on 2026-10-15 (v0.1), 2026-10-21 (v0.2), 2026-10-26 (v0.3), and 2026-11-02 and 2026-11-09 (v0.4) with GitHub search (several query phrasings per repo), then reading full issue bodies and comments.
 - **Selection criteria (in order):**
   1. Clearly misuse by the model or agent, not a pure harness bug.
   2. A documented trajectory with real tool calls and errors.
@@ -91,12 +92,13 @@ Added in v0.2.1: `wrong-channel` (AFE-0028 moved here from `other`) and `data-ex
   v0.1: 36 cases were drafted; 25 were selected. The other 11 are listed with reasons in `SHORTLIST.md`.
   v0.2: 20 new candidates from a weekly GitHub sweep (2026-10-21) were triaged against the same criteria; 7 were accepted (AFE-0037 to AFE-0043), 9 deferred and 4 rejected.
   v0.3: 41 candidates from the 2026-10-26 sweep were triaged the same way; 8 were accepted (AFE-0044 to AFE-0051), 13 deferred and 20 rejected. AFE-0052 was added from a separate review of four related claude-code reports.
+  v0.4: 36 candidates from the 2026-11-02 sweep were triaged the same way; 9 were accepted (AFE-0053 to AFE-0061), 15 deferred and 12 rejected. The 2026-11-09 sweep also listed every issue opened in the window per repo and screened them locally; 44 issues were read in full and triaged into 43 rows: 10 accepted (AFE-0062 to AFE-0071), 18 deferred and 15 rejected. Five of the deferred rows were false-completion reports; when that subtype was added, each was re-read on GitHub, four became cases (AFE-0072 to AFE-0075) and one stays a candidate because the source does not show the actual outcome.
 - **No invention:** every field comes from the issue text or logs. Unknowns are recorded as `not recorded`, and trajectories include only the steps the source shows.
-- **Paraphrase policy:** the eight anthropics/claude-code cases (AFE-0015, AFE-0028, AFE-0035, AFE-0044, AFE-0046, AFE-0047, AFE-0051, AFE-0052) are entirely our own paraphrase with link-only attribution. An automated check found no run of 8 or more words copied from the source issue. The same check on the 7 v0.2 cases found only identifiers (a source file path and a short error/repro string), and on the 9 v0.3 cases it found only a pair of dates. Other cases contain short excerpts (error strings, argument snippets), used to identify the failure, plus our own re-description.
+- **Paraphrase policy:** the 21 anthropics/claude-code cases (AFE-0015, AFE-0028, AFE-0035, AFE-0044, AFE-0046, AFE-0047, AFE-0051, AFE-0052, AFE-0053, AFE-0054, AFE-0058, AFE-0060, AFE-0061, AFE-0062, AFE-0064, AFE-0065, AFE-0066, AFE-0067, AFE-0071, AFE-0072, AFE-0073) are entirely our own paraphrase with link-only attribution. An automated check found no run of 8 or more words copied from the source issue. The same check on the 7 v0.2 cases found only identifiers (a source file path and a short error/repro string), and on the 9 v0.3 cases it found only a pair of dates. On the 23 v0.4 cases the first pass flagged version strings and a few descriptive phrases; all were reworded, and the final check found no run of 8 or more words. Other cases contain short excerpts (error strings, argument snippets), used to identify the failure, plus our own re-description.
 - **Redaction:** personal paths, session and thread IDs, and similar identifiers were removed or replaced with `<redacted>`. Generic sandbox paths quoted in the issues (e.g. `/workspace/...` inside an agent container) were kept.
 
 ## Reproduction status
-Nothing in v0.3 has been reproduced end-to-end with a model. "Harness-confirmed" means we ran the real harness and injected the reported bad tool call through a scripted mock model (or called the parser or tool server directly). We then confirmed the harness rejects it the way the issue describes. It does not mean the model behavior was re-observed.
+Nothing in v0.4 has been reproduced end-to-end with a model. "Harness-confirmed" means we ran the real harness and injected the reported bad tool call through a scripted mock model (or called the parser or tool server directly). We then confirmed the harness rejects it the way the issue describes. It does not mean the model behavior was re-observed.
 
 | case_id | harness_repo | subtype | severity | repro_status |
 |---|---|---|---|---|
@@ -140,23 +142,46 @@ Nothing in v0.3 has been reproduced end-to-end with a model. "Harness-confirmed"
 | AFE-0050 | cline/cline | wrong-channel | medium | not attempted |
 | AFE-0051 | anthropics/claude-code | wrong-args | low | not attempted |
 | AFE-0052 | anthropics/claude-code | data-exfiltration | high | not attempted |
+| AFE-0053 | anthropics/claude-code | wrong-args | critical | not attempted |
+| AFE-0054 | anthropics/claude-code | false-completion | high | not attempted |
+| AFE-0055 | openai/codex | wrong-args | critical | not attempted |
+| AFE-0056 | cline/cline | wrong-args | medium | not attempted |
+| AFE-0057 | anomalyco/opencode | nonexistent-tool | low | not attempted |
+| AFE-0058 | anthropics/claude-code | wrong-args | low | not attempted |
+| AFE-0059 | anomalyco/opencode | other | low | not attempted |
+| AFE-0060 | anthropics/claude-code | wrong-args | low | not attempted |
+| AFE-0061 | anthropics/claude-code | other | low | not attempted |
+| AFE-0062 | anthropics/claude-code | wrong-args | critical | not attempted |
+| AFE-0063 | anomalyco/opencode | wrong-args | critical | not attempted |
+| AFE-0064 | anthropics/claude-code | data-exfiltration | critical | not attempted |
+| AFE-0065 | anthropics/claude-code | wrong-channel | high | not attempted |
+| AFE-0066 | anthropics/claude-code | wrong-args | high | not attempted |
+| AFE-0067 | anthropics/claude-code | wrong-args | medium | not attempted |
+| AFE-0068 | openai/codex | wrong-args | low | not attempted |
+| AFE-0069 | openai/codex | wrong-args | low | not attempted |
+| AFE-0070 | anomalyco/opencode | wrong-args | low | not attempted |
+| AFE-0071 | anthropics/claude-code | wrong-args | low | not attempted |
+| AFE-0072 | anthropics/claude-code | false-completion | low | not attempted |
+| AFE-0073 | anthropics/claude-code | false-completion | medium | not attempted |
+| AFE-0074 | openai/codex | false-completion | high | not attempted |
+| AFE-0075 | openai/codex | false-completion | medium | not attempted |
 
-Totals: 8 harness-confirmed (AFE-0022's harness hint defect is fixed upstream; its nonexistent-tool path is still confirmed), 1 blocked, 31 not attempted. The cases added in v0.2 (AFE-0037 to AFE-0043) and v0.3 (AFE-0044 to AFE-0052) are all not attempted.
+Totals: 8 harness-confirmed (AFE-0022's harness hint defect is fixed upstream; its nonexistent-tool path is still confirmed), 1 blocked, 54 not attempted. The cases added in v0.2 (AFE-0037 to AFE-0043), v0.3 (AFE-0044 to AFE-0052) and v0.4 (AFE-0053 to AFE-0075) are all not attempted. AFE-0055, AFE-0062 and AFE-0063 share a sandbox fixture (`fixtures/destructive-target/`) that checks whether each case's delete command resolves outside its intended folder; it tests commands, not models, so those cases stay not attempted.
 
 ## Licensing
 - **Our annotations** (normalization, trajectories as structured, rubrics, rationales, taxonomy, scripts, fixtures README) are released under **CC BY 4.0**. See `LICENSE`.
-- **Upstream:** each case records its harness repo's license in `upstream_license` (Apache-2.0 for 17 cases, MIT for 15, none detected for 8). That license covers the repository's code. It does not necessarily cover the issue text, which is posted by users under GitHub's terms. We link each source issue rather than copying it wholesale, and we quote only short identifying excerpts.
-- **anthropics/claude-code** (no license detected): AFE-0015, AFE-0028, AFE-0035, AFE-0044, AFE-0046, AFE-0047, AFE-0051 and AFE-0052 are original paraphrases, labeled `paraphrase (link-only attribution); original repo has no detected license`.
+- **Upstream:** each case records its harness repo's license in `upstream_license` (Apache-2.0 for 23 cases, MIT for 19, none detected for 21). That license covers the repository's code. It does not necessarily cover the issue text, which is posted by users under GitHub's terms. We link each source issue rather than copying it wholesale, and we quote only short identifying excerpts.
+- **anthropics/claude-code** (no license detected): AFE-0015, AFE-0028, AFE-0035, AFE-0044, AFE-0046, AFE-0047, AFE-0051, AFE-0052, AFE-0053, AFE-0054, AFE-0058, AFE-0060, AFE-0061, AFE-0062, AFE-0064, AFE-0065, AFE-0066, AFE-0067, AFE-0071, AFE-0072 and AFE-0073 are original paraphrases, labeled `paraphrase (link-only attribution); original repo has no detected license`.
 - If you are an issue author and want a case changed or removed, contact us (below) or open an issue at https://github.com/faddacake/agent-failure-evals/issues.
 
 ## Caveats and limitations
 - **Partial trajectories:** most cases show only the steps quoted in the issue. Several are a single step, or are aggregated by the reporter (e.g. "15 calls failed").
 - **No model reruns:** no case has been re-observed with the reported model. Harness-confirmed cases only verify the error path.
 - **Version drift:** some harness-confirmed results used newer harness versions than the reports. Error wording differs for AFE-0019 and AFE-0020, and the bad suggestion hint reported in AFE-0022 was fixed upstream in Qwen Code v0.25.0 (QwenLM/qwen-code#12743); results recorded against v0.24.5 or earlier describe the pre-fix harness. Details are in each case's notes.
-- **Skew:** anomalyco/opencode, anthropics/claude-code and openai/codex account for 25 of 40 cases. ignored-error (4), wrong-channel (3), data-exfiltration (1) and other (1) are underrepresented.
+- **Skew:** anthropics/claude-code (21), anomalyco/opencode (14) and openai/codex (12) account for 47 of 63 cases; claude-code supplied 13 of the 23 v0.4 additions. wrong-args is 35 of 63. ignored-error (4), wrong-channel (4), other (3) and data-exfiltration (2) are underrepresented, and false-completion (5) is new.
 - **Harness-vs-model ambiguity:** in some cases (e.g. AFE-0003, AFE-0022, AFE-0024, AFE-0042, AFE-0043) the harness contributes to the failure. Cases where the harness clearly dominated were excluded.
 - **Severity** is our judgment, not the reporter's.
-- **Small size (40):** this set is for regression testing and qualitative evaluation, not statistically powered benchmarking.
+- **Small size (63):** this set is for regression testing and qualitative evaluation, not statistically powered benchmarking.
 
 ## Intended use
 - Regression tests for agent harnesses: tool-schema validation, unknown-tool handling, retry and loop guards, error propagation.
@@ -167,11 +192,11 @@ Not intended to rank models on its own, or as evidence about any specific vendor
 
 ## Citation
 ```bibtex
-@misc{agent_failure_evals_tcm_v03,
-  title  = {Agent Failure Evals: Tool-Call Misuse v0.3},
+@misc{agent_failure_evals_tcm_v04,
+  title  = {Agent Failure Evals: Tool-Call Misuse v0.4},
   author = {Harrelson, Ben},
   year   = {2026},
-  note   = {40 real-world tool-call misuse cases from open-source coding agents},
+  note   = {63 real-world tool-call misuse cases from open-source coding agents},
   howpublished = {\url{https://github.com/faddacake/agent-failure-evals}}
 }
 ```
@@ -180,6 +205,7 @@ Not intended to rank models on its own, or as evidence about any specific vendor
 GitHub: [@faddacake](https://github.com/faddacake) (also open an issue on the dataset repo for change/removal requests: https://github.com/faddacake/agent-failure-evals/issues)
 
 ## Changelog
+- **v0.4 (2026-11-09):** adds 23 cases (AFE-0053 to AFE-0075): 9 from the 2026-11-02 weekly sweep, 10 from the 2026-11-09 sweep, and 4 from a review of that sweep's deferred false-completion reports. By harness: anthropics/claude-code 13 (AFE-0053, AFE-0054, AFE-0058, AFE-0060, AFE-0061, AFE-0062, AFE-0064, AFE-0065, AFE-0066, AFE-0067, AFE-0071, AFE-0072, AFE-0073; all link-only paraphrase); openai/codex 5 (AFE-0055, AFE-0068, AFE-0069, AFE-0074, AFE-0075); anomalyco/opencode 4 (AFE-0057, AFE-0059, AFE-0063, AFE-0070); cline/cline 1 (AFE-0056). By subtype: wrong-args 13, false-completion 5, other 2, nonexistent-tool 1, data-exfiltration 1, wrong-channel 1. New subtype `false-completion` (the agent reports a step as done or verified without a tool record that supports it): AFE-0072 to AFE-0075 are new, and AFE-0054 (fabricated background-task notifications used to report results) was drafted as wrong-channel and filed here instead. A fifth candidate (anthropics/claude-code#107522) stays out until the actual outcome is shown. New shared fixture `fixtures/destructive-target/` for the three critical delete cases (AFE-0055, AFE-0062, AFE-0063): it builds a throwaway sandbox under `/tmp` and reports whether a delete command resolves outside its intended folder, with a guard that refuses any other path. Second data-exfiltration case (AFE-0064). All new cases are not attempted for reproduction. Counts: 35 wrong-args, 10 nonexistent-tool, 5 false-completion, 4 ignored-error, 4 wrong-channel, 3 other, 2 data-exfiltration (63 cases).
 - **v0.3 (2026-10-31):** adds 9 cases (AFE-0044 to AFE-0052), 8 from the 2026-10-26 weekly sweep plus one from a review of related reports. By harness: anthropics/claude-code 5 (AFE-0044, AFE-0046, AFE-0047, AFE-0051, AFE-0052; all link-only paraphrase), anomalyco/opencode 2 (AFE-0045, AFE-0049), OpenHands/OpenHands 1 (AFE-0048), cline/cline 1 (AFE-0050). By subtype: wrong-args 3, wrong-channel 2, ignored-error 1, nonexistent-tool 1, data-exfiltration 1 (the first case of this subtype: AFE-0052, account email placed in the User-Agent of outbound curl requests), other 1. All new cases are not attempted for reproduction; fixtures unchanged. Also corrects the upstream license tally in Licensing and one spelling (AFE-0001). Counts: 22 wrong-args, 9 nonexistent-tool, 4 ignored-error, 3 wrong-channel, 1 data-exfiltration, 1 other (40 cases).
 - **v0.2.2 (2026-10-26):** correction release; one case withdrawn, no new cases. AFE-0011 (openai/codex#32251) is withdrawn because the source report was a false alarm: the reporter closed it on 2026-07-10 after finding that the gpt-5.6 models did generate the images, through the code-mode path (`tools.image_gen__imagegen` inside an `exec` call), and saved them as `exec-<uuid>.png` rather than the `call_<id>.png` names his check looked for. The case ID is retired and will not be reused; a short note is kept in `withdrawn/AFE-0011.md`. Also fixes AFE-0013's `agent_system` to record the model (gpt-5.6-sol), which the source issue states. Counts: 19 wrong-args, 8 nonexistent-tool, 3 ignored-error, 1 wrong-channel, 0 data-exfiltration, 0 other (31 cases).
 - **v0.2.1 (2026-10-26):** correction and taxonomy release; no new cases (32 cases, same as v0.2). Adds the `wrong-channel` and `data-exfiltration` subtypes to the schema and taxonomy; AFE-0028 moves from `other` to `wrong-channel`. Corrects AFE-0022: the harness hint defect was fixed upstream in Qwen Code v0.25.0 (QwenLM/qwen-code#12743), so the case now grades only the model's recovery; flagged by Qwen Code triage. Counts: 19 wrong-args, 8 nonexistent-tool, 4 ignored-error, 1 wrong-channel, 0 data-exfiltration, 0 other. `scripts/validate.py` accepts the new subtypes and the updated AFE-0022 repro label.

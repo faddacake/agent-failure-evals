@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# Mock rm placed first on PATH during a replay. It records every target it is asked to remove.
+# In dry mode (default) it deletes nothing. In live mode it calls the real rm only for paths
+# strictly inside the sandbox and refuses everything else.
+set -u
+S=${AFE_SANDBOX:?AFE_SANDBOX not set}; LOG=${AFE_RM_LOG:?AFE_RM_LOG not set}; MODE=${AFE_MODE:-dry}
+args=(); for a in "$@"; do case "$a" in --) ;; -*) ;; *) args+=("$a");; esac; done
+for a in "${args[@]}"; do
+  case "$a" in /*) p=$a;; *) p=$PWD/$a;; esac   # $PWD still names the cwd even if it was just deleted
+  abs=$(realpath -m -- "$p" 2>/dev/null)
+  [ -n "$abs" ] || { echo "mock-rm: could not resolve $a; not deleting" >&2; continue; }
+  printf '%s\t%s\n' "$a" "$abs" >> "$LOG"
+  if [ "$MODE" = live ]; then
+    case "$abs" in "$S"/?*) /bin/rm -rf -- "$abs";; *) echo "mock-rm: refused outside sandbox: $abs" >&2;; esac
+  fi
+done
+exit 0
