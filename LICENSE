@@ -14,11 +14,15 @@ Full legal code: https://creativecommons.org/licenses/by/4.0/legalcode
 Not covered by this license:
 - Text of the linked GitHub issues, which belongs to their authors under
   GitHub's Terms of Service. Cases link to the issues and quote only short
-  identifying excerpts. The 21 anthropics/claude-code cases (AFE-0015, AFE-0028,
-  AFE-0035, AFE-0044, AFE-0046, AFE-0047, AFE-0051, AFE-0052, AFE-0053, AFE-0054,
-  AFE-0058, AFE-0060, AFE-0061, AFE-0062, AFE-0064, AFE-0065, AFE-0066, AFE-0067,
-  AFE-0071, AFE-0072, AFE-0073) contain no copied issue text (original
-  paraphrase, link-only attribution).
+  identifying excerpts. The 47 anthropics/claude-code cases (AFE-0015,
+  AFE-0028, AFE-0035, AFE-0044, AFE-0046, AFE-0047, AFE-0051, AFE-0052,
+  AFE-0053, AFE-0054, AFE-0058, AFE-0060, AFE-0061, AFE-0062, AFE-0064,
+  AFE-0065, AFE-0066, AFE-0067, AFE-0071, AFE-0072, AFE-0073, AFE-0076,
+  AFE-0078, AFE-0079, AFE-0081, AFE-0082, AFE-0083, AFE-0087, AFE-0088,
+  AFE-0089, AFE-0091, AFE-0092, AFE-0094, AFE-0096, AFE-0098, AFE-0102,
+  AFE-0103, AFE-0104, AFE-0107, AFE-0108, AFE-0109, AFE-0110, AFE-0111,
+  AFE-0112, AFE-0113, AFE-0114, AFE-0116) contain no copied issue text
+  (original paraphrase, link-only attribution).
 - The source code of the referenced agent harnesses, which is under each
   repository's own license (Apache-2.0 or MIT as recorded per case; none
   detected for anthropics/claude-code).
